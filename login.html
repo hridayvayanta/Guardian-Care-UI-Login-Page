@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuardianCare · Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060c18;
+  --bg2: #0a1220;
+  --card: #0f1a2e;
+  --card2: #162035;
+  --border: rgba(79,158,255,0.14);
+  --border2: rgba(79,158,255,0.28);
+  --accent: #4f9eff;
+  --accent2: #7c5cfc;
+  --green: #22c55e;
+  --red: #ef4444;
+  --text: #e8edf5;
+  --muted: #5a6a80;
+  --faint: #111d30;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ── BACKGROUND ── */
+.bg-layer {
+  position:fixed; inset:0; z-index:0; overflow:hidden;
+}
+.bg-orb {
+  position:absolute; border-radius:50%;
+  filter:blur(80px); opacity:0.18;
+}
+.orb1 { width:600px; height:600px; background:#4f9eff; top:-200px; left:-150px; animation:orbFloat1 14s ease-in-out infinite; }
+.orb2 { width:500px; height:500px; background:#7c5cfc; bottom:-180px; right:-120px; animation:orbFloat2 18s ease-in-out infinite; }
+.orb3 { width:300px; height:300px; background:#22c55e; top:40%; left:60%; animation:orbFloat3 22s ease-in-out infinite; opacity:0.08; }
+
+.bg-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(79,158,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,158,255,0.04) 1px, transparent 1px);
+  background-size:52px 52px;
+}
+
+/* floating particles */
+.particle {
+  position:absolute; border-radius:50%;
+  background:rgba(79,158,255,0.5);
+  animation:particleFloat linear infinite;
+}
+
+@keyframes orbFloat1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(60px,-40px) scale(1.08)} 66%{transform:translate(-30px,50px) scale(0.95)} }
+@keyframes orbFloat2 { 0%,100%{transform:translate(0,0)} 40%{transform:translate(-50px,40px)} 70%{transform:translate(40px,-30px)} }
+@keyframes orbFloat3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-80px,60px)} }
+@keyframes particleFloat { 0%{transform:translateY(100vh) scale(0); opacity:0} 10%{opacity:1} 90%{opacity:0.3} 100%{transform:translateY(-10vh) scale(1); opacity:0} }
+
+/* ── CONTAINER ── */
+.container {
+  position:relative; z-index:10;
+  width:100%; max-width:480px;
+  padding:20px;
+}
+
+/* ── LOGO ── */
+.logo-area {
+  text-align:center; margin-bottom:32px;
+  animation:fadeDown 0.6s ease both;
+}
+.logo-icon {
+  width:68px; height:68px; border-radius:20px;
+  background:linear-gradient(135deg,#4f9eff,#7c5cfc);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:32px; margin-bottom:14px;
+  box-shadow:0 8px 40px rgba(79,158,255,0.35);
+  animation:logoFloat 3s ease-in-out infinite;
+}
+.logo-name {
+  font-family:'Sora',sans-serif; font-size:26px; font-weight:800;
+  letter-spacing:-0.5px;
+}
+.logo-name span { color:var(--accent); }
+.logo-tagline { font-size:13px; color:var(--muted); margin-top:4px; }
+
+@keyframes logoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── CARD ── */
+.auth-card {
+  background:rgba(15,26,46,0.85);
+  border:1px solid var(--border);
+  border-radius:24px; padding:36px;
+  backdrop-filter:blur(20px);
+  box-shadow:0 24px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  animation:cardUp 0.7s cubic-bezier(0.23,1,0.32,1) both;
+  animation-delay:0.1s;
+}
+@keyframes cardUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── TABS ── */
+.tabs {
+  display:flex; gap:4px; margin-bottom:28px;
+  background:var(--faint); border-radius:12px; padding:4px;
+}
+.tab {
+  flex:1; padding:9px; border-radius:9px; text-align:center;
+  font-size:14px; font-weight:500; cursor:pointer;
+  color:var(--muted); transition:all 0.25s ease;
+  user-select:none;
+}
+.tab.active {
+  background:linear-gradient(135deg,rgba(79,158,255,0.2),rgba(124,92,252,0.2));
+  color:var(--text); border:1px solid var(--border);
+}
+
+/* ── FORMS ── */
+.form { display:none; }
+.form.active { display:block; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateX(8px)} to{opacity:1;transform:translateX(0)} }
+
+.field { margin-bottom:16px; }
+.field-label {
+  display:block; font-size:12px; color:var(--muted);
+  margin-bottom:7px; letter-spacing:0.4px; font-weight:500;
+}
+.field-wrap { position:relative; }
+.field-icon {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  font-size:16px; pointer-events:none; z-index:1;
+}
+.field-input {
+  width:100%; padding:12px 14px 12px 44px;
+  background:var(--faint); border:1.5px solid var(--border);
+  border-radius:12px; color:var(--text);
+  font-size:14px; font-family:'DM Sans',sans-serif;
+  outline:none; transition:all 0.2s ease;
+}
+.field-input:focus {
+  border-color:var(--accent);
+  background:rgba(79,158,255,0.06);
+  box-shadow:0 0 0 3px rgba(79,158,255,0.1);
+}
+.field-input::placeholder { color:var(--muted); }
+.field-toggle {
+  position:absolute; right:14px; top:50%; transform:translateY(-50%);
+  cursor:pointer; font-size:15px; color:var(--muted);
+  transition:color 0.2s; z-index:1;
+}
+.field-toggle:hover { color:var(--text); }
+
+/* strength bar */
+.strength-bar {
+  height:3px; border-radius:2px; background:var(--faint);
+  margin-top:6px; overflow:hidden; display:none;
+}
+.strength-fill { height:100%; border-radius:2px; transition:width 0.4s,background 0.4s; width:0; }
+.strength-hint { font-size:11px; color:var(--muted); margin-top:4px; display:none; }
+
+/* role selector */
+.role-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;
+}
+.role-card {
+  padding:12px 8px; border-radius:12px; text-align:center;
+  background:var(--faint); border:1.5px solid var(--border);
+  cursor:pointer; transition:all 0.2s ease; user-select:none;
+}
+.role-card.selected {
+  border-color:var(--accent);
+  background:rgba(79,158,255,0.1);
+}
+.role-card:hover { border-color:var(--border2); }
+.role-card .role-icon { font-size:22px; margin-bottom:5px; }
+.role-card .role-name { font-size:11px; font-weight:500; color:var(--muted); }
+.role-card.selected .role-name { color:var(--accent); }
+
+/* avatar picker */
+.avatar-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.av-opt {
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; border:2px solid transparent;
+  transition:all 0.2s;
+}
+.av-opt.selected { border-color:var(--accent); transform:scale(1.1); box-shadow:0 0 0 3px rgba(79,158,255,0.2); }
+
+/* submit btn */
+.submit-btn {
+  width:100%; padding:14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; border-radius:12px;
+  color:white; font-size:15px; font-weight:600;
+  font-family:'DM Sans',sans-serif; cursor:pointer;
+  transition:all 0.25s ease; margin-top:8px;
+  box-shadow:0 6px 28px rgba(79,158,255,0.35);
+  position:relative; overflow:hidden;
+}
+.submit-btn::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.12),transparent);
+  transform:translateX(-100%);
+  transition:transform 0.5s;
+}
+.submit-btn:hover::after { transform:translateX(100%); }
+.submit-btn:hover { transform:translateY(-1px); box-shadow:0 10px 36px rgba(79,158,255,0.45); }
+.submit-btn:active { transform:scale(0.98); }
+.submit-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+/* loader inside btn */
+.btn-loader { display:none; }
+.submit-btn.loading .btn-text { display:none; }
+.submit-btn.loading .btn-loader { display:inline-block; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.spinner { display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; }
+
+/* error / success */
+.msg-box {
+  padding:11px 14px; border-radius:10px; font-size:13px;
+  margin-bottom:14px; display:none; align-items:center; gap:8px;
+  animation:fadeIn 0.3s ease;
+}
+.msg-box.error { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; display:flex; }
+.msg-box.success { background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); color:#86efac; display:flex; }
+
+/* divider */
+.or-divider { display:flex; align-items:center; gap:12px; margin:18px 0; }
+.or-divider::before, .or-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.or-divider span { font-size:12px; color:var(--muted); white-space:nowrap; }
+
+/* demo accounts */
+.demo-row { display:flex; gap:8px; }
+.demo-btn {
+  flex:1; padding:10px 8px; border-radius:10px;
+  background:var(--faint); border:1px solid var(--border);
+  color:var(--muted); font-size:12px; cursor:pointer;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  text-align:center;
+}
+.demo-btn:hover { background:var(--card2); color:var(--text); border-color:var(--border2); }
+
+/* footer */
+.auth-footer {
+  text-align:center; margin-top:20px; font-size:12px; color:var(--muted);
+  animation:fadeIn 0.8s ease both; animation-delay:0.4s;
+}
+.auth-footer a { color:var(--accent); text-decoration:none; }
+
+/* checkbox */
+.check-row { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.custom-check {
+  width:18px; height:18px; border-radius:5px;
+  border:1.5px solid var(--border); flex-shrink:0; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s; background:var(--faint);
+}
+.custom-check.checked { background:var(--accent); border-color:var(--accent); }
+.check-label { font-size:12px; color:var(--muted); cursor:pointer; line-height:1.4; }
+
+/* forgot password */
+.forgot-link { font-size:12px; color:var(--accent); cursor:pointer; text-decoration:none; transition:opacity 0.2s; }
+.forgot-link:hover { opacity:0.7; }
+.field-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+
+/* otp section */
+.otp-inputs { display:flex; gap:8px; justify-content:center; margin:16px 0; }
+.otp-box {
+  width:52px; height:58px; border-radius:12px;
+  background:var(--faint); border:1.5px solid var(--border);
+  text-align:center; font-size:22px; font-weight:600;
+  font-family:'Sora',sans-serif; color:var(--text); outline:none;
+  transition:all 0.2s;
+}
+.otp-box:focus { border-color:var(--accent); background:rgba(79,158,255,0.06); }
+
+/* section title inside form */
+.section-tag {
+  font-size:10px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase;
+  color:var(--accent); margin-bottom:10px; opacity:0.8;
+}
+</style>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+  <div id="particles"></div>
+</div>
+
+<div class="container">
+  <!-- Logo -->
+  <div class="logo-area">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-name"><span>Guardian</span>Care</div>
+    <div class="logo-tagline">Compassionate caregiving, powered by technology</div>
+  </div>
+
+  <!-- Auth Card -->
+  <div class="auth-card">
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+      <div class="tab" id="tabRegister" onclick="switchTab('register')">Create Account</div>
+    </div>
+
+    <!-- Message box -->
+    <div class="msg-box" id="msgBox"><span id="msgIcon">⚠️</span><span id="msgText"></span></div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div class="form active" id="formLogin">
+      <div class="field">
+        <label class="field-label">Email Address</label>
+        <div class="field-wrap">
+          <span class="field-icon">📧</span>
+          <input class="field-input" id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label class="field-label" style="margin-bottom:0">Password</label>
+          <span class="forgot-link" onclick="switchTab('forgot')">Forgot password?</span>
+        </div>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input class="field-input" id="loginPass" type="password" placeholder="Enter your password" autocomplete="current-password">
+          <span class="field-toggle" onclick="togglePass('loginPass',this)">👁️</span>
+        </div>
+      </div>
+      <div class="check-row">
+        <div class="custom-check" id="rememberCheck" onclick="this.classList.toggle('checked')">✓</div>
+        <label class="check-label" onclick="document.getElementById('rememberCheck').classList.toggle('checked')">Remember me on this device</label>
+      </div>
+      <button class="submit-btn" id="loginBtn" onclick="doLogin()">
+        <span class="btn-text">Sign In →</span>
+        <span class="btn-loader"><span class="spinner"></span></span>
+      </button>
+      <div class="or-divider"><span>or try a demo account</span></div>
+      <div class="demo-row">
+        <div class="demo-btn" onclick="fillDemo('priya@guardiancare.app','guardian123')">👩 Caregiver<br><small style="opacity:0.6">Priya Sharma</small></div>
+        <div class="demo-btn" onclick="fillDemo('raj@guardiancare.app','family123')">👨 Family<br><small style="opacity:0.6">Raj Sharma</small></div>
+        <div class="demo-btn" onclick="fillDemo('dr.kapoor@guardiancare.app','doctor123')">🏥 Doctor<br><small style="opacity:0.6">Dr. Kapoor</small></div>
+      </div>
+    </div>
+
+    <!-- ── REGISTER FORM ── -->
+    <div class="form" id="formRegister">
+      <div class="section-tag">Your Role</div>
+      <div class="role-grid" id="roleGrid">
+        <div class="role-card selected" data-role="caregiver" onclick="selectRole(this)">
+          <div class="role-icon">👩</div>
+          <div class="role-name">Caregiver</div>
+        </div>
+        <div class="role-card" data-role="family" onclick="selectRole(this)">
+          <div class="role-icon">👨‍👩‍👧</div>
+          <div class="role-name">Family</div>
+        </div>
+        <div class="role-card" data-role="doctor" onclick="selectRole(this)">
+          <div class="role-icon">🏥</div>
+          <div class="role-name">Doctor</div>
+        </div>
+      </div>
+
+      <div class="section-tag">Choose Avatar</div>
+      <div class="avatar-row" id="avatarRow">
+        <div class="av-opt selected" data-av="👩" onclick="selectAv(this)" style="background:linear-gradient(135deg,#ef4444,#dc2626)">👩</div>
+        <div class="av-opt" data-av="👨" onclick="selectAv(this)" style="background:linear-gradient(135deg,#f97316,#ea580c)">👨</div>
+        <div class="av-opt" data-av="👴" onclick="selectAv(this)" style="background:linear-gradient(135deg,#7c5cfc,#6d28d9)">👴</div>
+        <div class="av-opt" data-av="👵" onclick="selectAv(this)" style="background:linear-gradient(135deg,#4f9eff,#1d4ed8)">👵</div>
+        <div class="av-opt" data-av="🧑‍⚕️" onclick="selectAv(this)" style="background:linear-gradient(135deg,#22c55e,#16a34a)">🧑‍⚕️</div>
+        <div class="av-opt" data-av="🧑" onclick="selectAv(this)" style="background:linear-gradient(135deg,#eab308,#ca8a04)">🧑</div>
+      </div>
+
+      <div class="section-tag">Account Details</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label">First Name</label>
+          <div class="field-wrap">
+            <span class="field-icon">✨</span>
+            <input class="field-input" id="regFirst" type="text" placeholder="Priya">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label">Last Name</label>
+          <div class="field-wrap">
+            <span class="field-icon">✨</span>
+            <input class="field-input" id="regLast" type="text" placeholder="Sharma">
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label class="field-label">Email Address</label>
+        <div class="field-wrap">
+          <span class="field-icon">📧</span>
+          <input class="field-input" id="regEmail" type="email" placeholder="you@example.com">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Phone Number</label>
+        <div class="field-wrap">
+          <span class="field-icon">📱</span>
+          <input class="field-input" id="regPhone" type="tel" placeholder="+91 98765 43210">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input class="field-input" id="regPass" type="password" placeholder="Create a strong password" oninput="checkStrength(this.value)">
+          <span class="field-toggle" onclick="togglePass('regPass',this)">👁️</span>
+        </div>
+        <div class="strength-bar" id="strengthBar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-hint" id="strengthHint"></div>
+      </div>
+      <div class="field">
+        <label class="field-label">Confirm Password</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input class="field-input" id="regConfirm" type="password" placeholder="Repeat your password">
+          <span class="field-toggle" onclick="togglePass('regConfirm',this)">👁️</span>
+        </div>
+      </div>
+      <div class="check-row" style="margin-bottom:16px">
+        <div class="custom-check" id="termsCheck" onclick="this.classList.toggle('checked')"></div>
+        <label class="check-label" onclick="document.getElementById('termsCheck').classList.toggle('checked')">I agree to the <a href="#" style="color:var(--accent)">Terms of Service</a> and <a href="#" style="color:var(--accent)">Privacy Policy</a></label>
+      </div>
+      <button class="submit-btn" onclick="doRegister()">
+        <span class="btn-text">Create Account →</span>
+        <span class="btn-loader"><span class="spinner"></span></span>
+      </button>
+    </div>
+
+    <!-- ── FORGOT PASSWORD FORM ── -->
+    <div class="form" id="formForgot">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:40px;margin-bottom:10px">🔐</div>
+        <div style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Reset Password</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:5px">Enter your email and we'll send a reset code</div>
+      </div>
+      <div class="field">
+        <label class="field-label">Email Address</label>
+        <div class="field-wrap">
+          <span class="field-icon">📧</span>
+          <input class="field-input" id="forgotEmail" type="email" placeholder="you@example.com">
+        </div>
+      </div>
+      <button class="submit-btn" onclick="doForgot()">
+        <span class="btn-text">Send Reset Code →</span>
+        <span class="btn-loader"><span class="spinner"></span></span>
+      </button>
+
+      <div id="otpSection" style="display:none;margin-top:20px;text-align:center">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Enter the 6-digit code sent to your email</div>
+        <div class="otp-inputs" id="otpInputs"></div>
+        <button class="submit-btn" style="margin-top:0" onclick="verifyOTP()">
+          <span class="btn-text">Verify Code →</span>
+          <span class="btn-loader"><span class="spinner"></span></span>
+        </button>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <span class="forgot-link" onclick="switchTab('login')">← Back to Sign In</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-footer">
+    GuardianCare v2.1 · LJ Polytechnic, Ahmedabad · 2025–26<br>
+    Built for the safety of visually impaired individuals 💙
+  </div>
+</div>
+
+<script>
+// ── PARTICLES ────────────────────────────────────────
+(function(){
+  const c = document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');
+    const s=Math.random()*4+2;
+    d.className='particle';
+    d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*14+8}s;animation-delay:${Math.random()*10}s;opacity:${Math.random()*0.4+0.1}`;
+    c.appendChild(d);
+  }
+})();
+
+// ── DEMO ACCOUNTS SEED ───────────────────────────────
+const DEMO_USERS = [
+  { email:'priya@guardiancare.app', password:'guardian123', firstName:'Priya', lastName:'Sharma',
+    role:'caregiver', avatar:'👩', phone:'+91 98765 43210', initials:'PS',
+    avatarBg:'linear-gradient(135deg,#ef4444,#dc2626)', recipientName:'Arjun Sharma' },
+  { email:'raj@guardiancare.app', password:'family123', firstName:'Raj', lastName:'Sharma',
+    role:'family', avatar:'👨', phone:'+91 87654 32109', initials:'RS',
+    avatarBg:'linear-gradient(135deg,#f97316,#ea580c)', recipientName:'Arjun Sharma' },
+  { email:'dr.kapoor@guardiancare.app', password:'doctor123', firstName:'Dr. Arun', lastName:'Kapoor',
+    role:'doctor', avatar:'🧑‍⚕️', phone:'+91 79876 54321', initials:'DK',
+    avatarBg:'linear-gradient(135deg,#22c55e,#16a34a)', recipientName:'Arjun Sharma' },
+];
+
+// seed if first run
+if(!localStorage.getItem('gc_users_seeded')){
+  const existing = JSON.parse(localStorage.getItem('gc_users')||'[]');
+  DEMO_USERS.forEach(u=>{
+    if(!existing.find(e=>e.email===u.email)) existing.push({...u,password:hashPass(u.password)});
+  });
+  localStorage.setItem('gc_users', JSON.stringify(existing));
+  localStorage.setItem('gc_users_seeded','1');
+}
+
+// ── HASH (simple, not cryptographic — for demo only) ─
+function hashPass(p){
+  let h=0;
+  for(let i=0;i<p.length;i++) h=(Math.imul(31,h)+p.charCodeAt(i))|0;
+  return 'gc_'+Math.abs(h).toString(16)+'_'+p.length;
+}
+
+// ── TAB ──────────────────────────────────────────────
+function switchTab(t){
+  ['login','register','forgot'].forEach(id=>{
+    document.getElementById('tab'+id.charAt(0).toUpperCase()+id.slice(1))?.classList.remove('active');
+    document.getElementById('form'+id.charAt(0).toUpperCase()+id.slice(1))?.classList.remove('active');
+  });
+  const tid='tab'+t.charAt(0).toUpperCase()+t.slice(1);
+  const fid='form'+t.charAt(0).toUpperCase()+t.slice(1);
+  document.getElementById(tid)?.classList.add('active');
+  document.getElementById(fid)?.classList.add('active');
+  clearMsg();
+  if(t==='forgot') { document.getElementById('tabLogin')?.classList.remove('active'); document.getElementById('tabRegister')?.classList.remove('active'); }
+}
+
+// ── MSG ──────────────────────────────────────────────
+function showMsg(text, type='error'){
+  const b=document.getElementById('msgBox');
+  b.className='msg-box '+type;
+  document.getElementById('msgIcon').textContent = type==='error'?'⚠️':'✅';
+  document.getElementById('msgText').textContent = text;
+}
+function clearMsg(){ document.getElementById('msgBox').className='msg-box'; }
+
+// ── PASS TOGGLE ──────────────────────────────────────
+function togglePass(id,icon){
+  const el=document.getElementById(id);
+  if(el.type==='password'){ el.type='text'; icon.textContent='🙈'; }
+  else { el.type='password'; icon.textContent='👁️'; }
+}
+
+// ── STRENGTH ─────────────────────────────────────────
+function checkStrength(v){
+  const bar=document.getElementById('strengthBar');
+  const fill=document.getElementById('strengthFill');
+  const hint=document.getElementById('strengthHint');
+  bar.style.display='block'; hint.style.display='block';
+  let score=0;
+  if(v.length>=8) score++;
+  if(/[A-Z]/.test(v)) score++;
+  if(/[0-9]/.test(v)) score++;
+  if(/[^A-Za-z0-9]/.test(v)) score++;
+  const levels=[{w:'25%',c:'#ef4444',t:'Weak'},{w:'50%',c:'#f97316',t:'Fair'},{w:'75%',c:'#eab308',t:'Good'},{w:'100%',c:'#22c55e',t:'Strong'}];
+  const l=levels[score-1]||{w:'0%',c:'#ef4444',t:''};
+  fill.style.width=l.w; fill.style.background=l.c;
+  hint.textContent=l.t ? `Password strength: ${l.t}` : '';
+  hint.style.color=l.c;
+}
+
+// ── ROLE SELECTOR ────────────────────────────────────
+function selectRole(el){
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function getRole(){ return document.querySelector('.role-card.selected')?.dataset.role||'caregiver'; }
+
+// ── AVATAR ───────────────────────────────────────────
+function selectAv(el){
+  document.querySelectorAll('.av-opt').forEach(a=>a.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function getAvatar(){ return document.querySelector('.av-opt.selected')?.dataset.av||'👩'; }
+
+// ── FILL DEMO ────────────────────────────────────────
+function fillDemo(email,pass){
+  document.getElementById('loginEmail').value=email;
+  document.getElementById('loginPass').value=pass;
+  showMsg('Demo credentials filled. Click Sign In.','success');
+}
+
+// ── LOGIN ─────────────────────────────────────────────
+function doLogin(){
+  clearMsg();
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  const remember=document.getElementById('rememberCheck').classList.contains('checked');
+
+  if(!email||!pass){ showMsg('Please enter your email and password.'); return; }
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){ showMsg('Please enter a valid email address.'); return; }
+
+  const btn=document.getElementById('loginBtn');
+  btn.classList.add('loading'); btn.disabled=true;
+
+  setTimeout(()=>{
+    const users=JSON.parse(localStorage.getItem('gc_users')||'[]');
+    const user=users.find(u=>u.email===email);
+
+    if(!user){ showMsg('No account found with this email. Please register first.'); btn.classList.remove('loading'); btn.disabled=false; return; }
+    if(user.password!==hashPass(pass)){ showMsg('Incorrect password. Please try again.'); btn.classList.remove('loading'); btn.disabled=false; return; }
+
+    // Create session
+    const session={
+      userId:user.email, name:user.firstName+' '+user.lastName,
+      firstName:user.firstName, lastName:user.lastName,
+      email:user.email, role:user.role, avatar:user.avatar,
+      avatarBg:user.avatarBg||'linear-gradient(135deg,#4f9eff,#7c5cfc)',
+      initials:(user.firstName[0]+(user.lastName?.[0]||'')).toUpperCase(),
+      phone:user.phone||'', recipientName:user.recipientName||'Arjun Sharma',
+      loginTime:Date.now(),
+    };
+    if(remember) localStorage.setItem('gc_session',JSON.stringify(session));
+    else sessionStorage.setItem('gc_session',JSON.stringify(session));
+
+    showMsg('Welcome back, '+user.firstName+'! Redirecting…','success');
+    setTimeout(()=>{ window.location.href='dashboard.html'; }, 900);
+  }, 1200);
+}
+
+// ── REGISTER ─────────────────────────────────────────
+function doRegister(){
+  clearMsg();
+  const first=document.getElementById('regFirst').value.trim();
+  const last=document.getElementById('regLast').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone=document.getElementById('regPhone').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const confirm=document.getElementById('regConfirm').value;
+  const role=getRole();
+  const avatar=getAvatar();
+  const terms=document.getElementById('termsCheck').classList.contains('checked');
+
+  if(!first||!last||!email||!pass||!confirm){ showMsg('Please fill in all required fields.'); return; }
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){ showMsg('Please enter a valid email address.'); return; }
+  if(pass.length<6){ showMsg('Password must be at least 6 characters.'); return; }
+  if(pass!==confirm){ showMsg('Passwords do not match.'); return; }
+  if(!terms){ showMsg('Please accept the Terms of Service to continue.'); return; }
+
+  const btn=document.querySelector('#formRegister .submit-btn');
+  btn.classList.add('loading'); btn.disabled=true;
+
+  setTimeout(()=>{
+    const users=JSON.parse(localStorage.getItem('gc_users')||'[]');
+    if(users.find(u=>u.email===email)){ showMsg('An account with this email already exists.'); btn.classList.remove('loading'); btn.disabled=false; return; }
+
+    const initials=(first[0]+(last?.[0]||'')).toUpperCase();
+    const avatarBgs={'👩':'linear-gradient(135deg,#ef4444,#dc2626)','👨':'linear-gradient(135deg,#f97316,#ea580c)','👴':'linear-gradient(135deg,#7c5cfc,#6d28d9)','👵':'linear-gradient(135deg,#4f9eff,#1d4ed8)','🧑‍⚕️':'linear-gradient(135deg,#22c55e,#16a34a)','🧑':'linear-gradient(135deg,#eab308,#ca8a04)'};
+    const newUser={ email, password:hashPass(pass), firstName:first, lastName:last, phone, role, avatar, initials, avatarBg:avatarBgs[avatar]||'linear-gradient(135deg,#4f9eff,#7c5cfc)', recipientName:'Arjun Sharma' };
+    users.push(newUser);
+    localStorage.setItem('gc_users',JSON.stringify(users));
+
+    showMsg('Account created successfully! Signing you in…','success');
+    setTimeout(()=>{
+      const session={...newUser, name:first+' '+last, loginTime:Date.now()};
+      delete session.password;
+      sessionStorage.setItem('gc_session',JSON.stringify(session));
+      window.location.href='dashboard.html';
+    },1200);
+  },1400);
+}
+
+// ── FORGOT ───────────────────────────────────────────
+let otpCode='';
+function doForgot(){
+  const email=document.getElementById('forgotEmail').value.trim().toLowerCase();
+  if(!email){ showMsg('Please enter your email address.'); return; }
+  const users=JSON.parse(localStorage.getItem('gc_users')||'[]');
+  if(!users.find(u=>u.email===email)){ showMsg('No account found with this email.'); return; }
+
+  otpCode=String(Math.floor(100000+Math.random()*900000));
+  const section=document.getElementById('otpSection');
+  section.style.display='block';
+  const row=document.getElementById('otpInputs');
+  row.innerHTML='';
+  for(let i=0;i<6;i++){
+    const b=document.createElement('input');
+    b.type='text'; b.maxLength=1; b.className='otp-box'; b.id='otp'+i;
+    b.addEventListener('input',e=>{ if(e.target.value&&i<5) document.getElementById('otp'+(i+1)).focus(); });
+    b.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&!e.target.value&&i>0) document.getElementById('otp'+(i-1)).focus(); });
+    row.appendChild(b);
+  }
+  showMsg('Reset code sent! (Demo code: '+otpCode+')','success');
+}
+
+function verifyOTP(){
+  let entered='';
+  for(let i=0;i<6;i++) entered+=document.getElementById('otp'+i)?.value||'';
+  if(entered===otpCode){ showMsg('Code verified! Please set a new password.','success'); setTimeout(()=>switchTab('login'),2000); }
+  else showMsg('Incorrect code. Please try again.');
+}
+
+// ── CHECK EXISTING SESSION ────────────────────────────
+(function(){
+  const s=localStorage.getItem('gc_session')||sessionStorage.getItem('gc_session');
+  if(s){ try{ const d=JSON.parse(s); if(d.loginTime&&Date.now()-d.loginTime<86400000*7) window.location.href='dashboard.html'; } catch(e){} }
+})();
+
+// keyboard enter
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const active=document.querySelector('.form.active');
+    if(active?.id==='formLogin') doLogin();
+    else if(active?.id==='formRegister') doRegister();
+    else if(active?.id==='formForgot') doForgot();
+  }
+});
+</script>
+</body>
+</html>

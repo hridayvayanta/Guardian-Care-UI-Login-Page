@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuardianCare Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --bg2: #0f1729;
+    --card: #131d35;
+    --card2: #1a2540;
+    --border: rgba(99,179,255,0.12);
+    --accent: #4f9eff;
+    --accent2: #7c5cfc;
+    --green: #22c55e;
+    --red: #ef4444;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --faint: #1e2d4a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── ANIMATIONS ───────────────────────────────────── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+  @keyframes pingRing { 0% { transform:scale(1); opacity:0.8; } 100% { transform:scale(2.2); opacity:0; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes shimmer { 0% { background-position:-200% center; } 100% { background-position:200% center; } }
+  @keyframes slideIn { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+  @keyframes popIn { from { transform:scale(0.8); opacity:0; } to { transform:scale(1); opacity:1; } }
+  @keyframes gradientShift { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+  @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  @keyframes borderGlow { 0%,100% { box-shadow:0 0 0 0 rgba(79,158,255,0); } 50% { box-shadow:0 0 0 3px rgba(79,158,255,0.3); } }
+  @keyframes notif { from { transform:translateX(110%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  @keyframes notifOut { from { transform:translateX(0); opacity:1; } to { transform:translateX(110%); opacity:0; } }
+
+  .fade-up { animation: fadeUp 0.5s ease forwards; }
+  .float { animation: float 3s ease-in-out infinite; }
+
+  /* ── SCROLLBAR ────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 10px; }
+
+  /* ── LAYOUT ───────────────────────────────────────── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ──────────────────────────────────────── */
+  .sidebar {
+    width: 240px; min-height: 100vh; background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: fixed; left: 0; top: 0; bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; animation: float 3s ease-in-out infinite;
+  }
+  .logo-text { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 16px; }
+  .logo-text span { color: var(--accent); }
+  .logo-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  .nav-section { padding: 16px 12px 8px; font-size: 10px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; border-radius: 10px; cursor: pointer;
+    font-size: 13.5px; color: var(--muted); margin: 2px 8px;
+    transition: all 0.2s ease; position: relative;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: var(--faint); color: var(--text); }
+  .nav-item.active {
+    background: rgba(79,158,255,0.12); color: var(--accent);
+    font-weight: 500;
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; background: var(--accent); border-radius: 0 4px 4px 0;
+  }
+  .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+  .nav-badge {
+    margin-left: auto; background: var(--red); color: white;
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 10px;
+  }
+  .nav-badge.green { background: var(--green); }
+
+  .sidebar-bottom {
+    margin-top: auto; padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: 10px;
+    background: var(--faint); cursor: pointer;
+    transition: background 0.2s;
+  }
+  .user-card:hover { background: var(--card2); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #4f9eff, #7c5cfc);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: white; flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: var(--muted); }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); flex-shrink: 0;
+    box-shadow: 0 0 0 2px rgba(34,197,94,0.2);
+  }
+
+  /* ── MAIN ─────────────────────────────────────────── */
+  .main { margin-left: 240px; flex: 1; padding: 28px 32px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; position: relative;
+    transition: all 0.2s ease;
+  }
+  .icon-btn:hover { background: var(--card2); transform: scale(1.05); }
+  .icon-btn .dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red); border: 2px solid var(--bg2);
+    animation: pulse 1.5s infinite;
+  }
+  .sos-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none; color: white; font-weight: 600; font-size: 14px;
+    cursor: pointer; transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 20px rgba(239,68,68,0.35);
+  }
+  .sos-btn:hover { transform: scale(1.04); box-shadow: 0 6px 28px rgba(239,68,68,0.5); }
+  .sos-btn:active { transform: scale(0.98); }
+
+  /* ── PAGES ────────────────────────────────────────── */
+  .page { display: none; animation: fadeUp 0.4s ease; }
+  .page.active { display: block; }
+
+  /* ── CARDS ────────────────────────────────────────── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover { border-color: rgba(79,158,255,0.25); }
+  .card-title { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: var(--muted); }
+
+  /* ── GRID LAYOUTS ─────────────────────────────────── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-main { display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
+
+  /* ── STAT CARDS ───────────────────────────────────── */
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; position: relative; overflow: hidden;
+    transition: all 0.25s ease;
+  }
+  .stat-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  }
+  .stat-card.blue::after { background: linear-gradient(90deg, var(--accent), transparent); }
+  .stat-card.green::after { background: linear-gradient(90deg, var(--green), transparent); }
+  .stat-card.orange::after { background: linear-gradient(90deg, var(--orange), transparent); }
+  .stat-card.purple::after { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .stat-card:hover { transform: translateY(-2px); border-color: rgba(79,158,255,0.3); }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+  }
+  .stat-icon.blue { background: rgba(79,158,255,0.15); }
+  .stat-icon.green { background: rgba(34,197,94,0.15); }
+  .stat-icon.orange { background: rgba(249,115,22,0.15); }
+  .stat-icon.purple { background: rgba(124,92,252,0.15); }
+  .stat-value { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 700; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .stat-change { font-size: 11px; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* ── MAP ──────────────────────────────────────────── */
+  .map-container {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; position: relative;
+    height: 320px;
+  }
+  .map-bg {
+    width: 100%; height: 100%;
+    background: #0d1b2a;
+    position: relative; overflow: hidden;
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(79,158,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,158,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .map-road {
+    position: absolute; background: rgba(79,158,255,0.12);
+    border-radius: 2px;
+  }
+  .map-pin {
+    position: absolute; cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .map-pin:hover { transform: scale(1.1); }
+  .pin-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 3px solid white; position: relative;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+  .pin-ring {
+    position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px;
+    border-radius: 50%; opacity: 0.4;
+    animation: pingRing 2s ease-out infinite;
+  }
+  .pin-label {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: 22px; background: rgba(10,15,30,0.9);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    white-space: nowrap; pointer-events: none;
+  }
+  .map-controls {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .map-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(10,15,30,0.85); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; color: var(--text);
+    transition: all 0.2s; backdrop-filter: blur(4px);
+  }
+  .map-btn:hover { background: var(--card2); }
+  .map-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 12px 16px;
+    background: linear-gradient(transparent, rgba(10,15,30,0.95));
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .loc-text { font-size: 12px; }
+  .loc-name { font-weight: 600; font-size: 13px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3);
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; color: var(--green);
+    font-weight: 500;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+
+  /* ── MEDICINE ─────────────────────────────────────── */
+  .med-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: 12px;
+    background: var(--faint); border: 1px solid var(--border);
+    margin-bottom: 10px; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .med-item:hover { background: var(--card2); border-color: rgba(79,158,255,0.2); }
+  .med-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .med-name { font-size: 14px; font-weight: 500; }
+  .med-time { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .med-status {
+    margin-left: auto; padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; white-space: nowrap;
+  }
+  .med-status.taken { background: rgba(34,197,94,0.15); color: var(--green); }
+  .med-status.pending { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .med-status.missed { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* ── TODO ─────────────────────────────────────────── */
+  .todo-input-wrap {
+    display: flex; gap: 10px; margin-bottom: 16px;
+  }
+  .todo-input {
+    flex: 1; padding: 10px 14px; border-radius: 10px;
+    background: var(--faint); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .todo-input:focus { border-color: var(--accent); }
+  .todo-input::placeholder { color: var(--muted); }
+  .add-btn {
+    padding: 10px 18px; border-radius: 10px;
+    background: var(--accent); border: none; color: white;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .add-btn:hover { background: #3b8de8; transform: scale(1.03); }
+  .todo-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--faint); margin-bottom: 8px;
+    cursor: pointer; transition: all 0.2s ease;
+    animation: popIn 0.3s ease;
+  }
+  .todo-item:hover { background: var(--card2); }
+  .todo-check {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .todo-item.done .todo-check { background: var(--green); border-color: var(--green); }
+  .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
+  .todo-text { font-size: 13.5px; flex: 1; }
+  .todo-del {
+    color: var(--muted); font-size: 16px; opacity: 0;
+    transition: opacity 0.2s; padding: 2px 6px; border-radius: 6px;
+  }
+  .todo-item:hover .todo-del { opacity: 1; }
+  .todo-del:hover { color: var(--red); background: rgba(239,68,68,0.1); }
+  .priority-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* ── CONTACTS ─────────────────────────────────────── */
+  .contact-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: 12px;
+    background: var(--faint); border: 1px solid var(--border);
+    margin-bottom: 10px; transition: all 0.2s;
+  }
+  .contact-card:hover { background: var(--card2); border-color: rgba(79,158,255,0.2); }
+  .contact-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: white; flex-shrink: 0;
+  }
+  .contact-name { font-size: 14px; font-weight: 500; }
+  .contact-rel { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .contact-phone { font-size: 12px; color: var(--accent); margin-top: 2px; }
+  .contact-actions { margin-left: auto; display: flex; gap: 6px; }
+  .call-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .call-btn.phone { background: rgba(34,197,94,0.15); }
+  .call-btn.phone:hover { background: rgba(34,197,94,0.25); transform: scale(1.08); }
+  .call-btn.msg { background: rgba(79,158,255,0.12); }
+  .call-btn.msg:hover { background: rgba(79,158,255,0.22); transform: scale(1.08); }
+
+  /* ── POLICE ───────────────────────────────────────── */
+  .police-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: 12px;
+    background: var(--faint); border: 1px solid var(--border);
+    margin-bottom: 10px; transition: all 0.2s;
+  }
+  .police-item:hover { background: var(--card2); border-color: rgba(79,158,255,0.2); }
+  .police-dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+  }
+  .police-dot.open { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+  .police-dot.busy { background: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,0.2); }
+  .police-name { font-size: 14px; font-weight: 500; }
+  .police-dist { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .police-phone { font-size: 12px; color: var(--accent); }
+
+  /* ── NOTIFICATIONS ────────────────────────────────── */
+  .notif-item {
+    display: flex; gap: 12px;
+    padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .notif-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  }
+  .notif-item.info::before { background: var(--accent); }
+  .notif-item.warn::before { background: var(--orange); }
+  .notif-item.alert::before { background: var(--red); }
+  .notif-item.success::before { background: var(--green); }
+  .notif-item.unread { background: rgba(79,158,255,0.04); }
+  .notif-item:hover { background: var(--card2); }
+  .notif-icon { font-size: 20px; flex-shrink: 0; }
+  .notif-title { font-size: 13.5px; font-weight: 500; }
+  .notif-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .notif-time { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .notif-unread-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); margin-left: auto; flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  /* ── HEALTH VITALS ────────────────────────────────── */
+  .vital-card {
+    background: var(--faint); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; text-align: center;
+    transition: all 0.2s;
+  }
+  .vital-card:hover { background: var(--card2); }
+  .vital-icon { font-size: 28px; margin-bottom: 8px; }
+  .vital-value { font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 700; }
+  .vital-unit { font-size: 12px; color: var(--muted); }
+  .vital-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .vital-bar {
+    height: 4px; background: var(--border); border-radius: 2px;
+    margin-top: 10px; overflow: hidden;
+  }
+  .vital-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* ── PROGRESS RING ────────────────────────────────── */
+  .progress-ring { transform: rotate(-90deg); }
+  .progress-ring-circle { transition: stroke-dashoffset 1s ease; }
+
+  /* ── ALERT MODAL ──────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; width: 420px; max-width: 90vw;
+    transform: scale(0.9); transition: transform 0.3s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 12px; }
+  .btn-cancel {
+    flex: 1; padding: 12px; border-radius: 10px;
+    background: var(--faint); border: 1px solid var(--border);
+    color: var(--text); font-size: 14px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { background: var(--card2); }
+  .btn-sos-confirm {
+    flex: 1; padding: 12px; border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none; color: white; font-size: 14px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 600;
+    transition: all 0.2s; box-shadow: 0 4px 16px rgba(239,68,68,0.4);
+  }
+  .btn-sos-confirm:hover { transform: scale(1.03); box-shadow: 0 6px 24px rgba(239,68,68,0.6); }
+
+  /* ── TOAST ────────────────────────────────────────── */
+  .toast-container { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    padding: 12px 18px; border-radius: 12px;
+    background: var(--card2); border: 1px solid var(--border);
+    font-size: 13px; min-width: 260px; max-width: 320px;
+    display: flex; align-items: center; gap: 10px;
+    animation: notif 0.4s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.exit { animation: notifOut 0.4s ease forwards; }
+  .toast-icon { font-size: 16px; flex-shrink: 0; }
+  .toast-msg { flex: 1; line-height: 1.4; }
+  .toast-close { color: var(--muted); cursor: pointer; font-size: 16px; flex-shrink: 0; }
+
+  /* ── WEARABLE PANEL ───────────────────────────────── */
+  .wearable-ring {
+    display: flex; align-items: center; justify-content: center;
+    margin: 16px 0;
+  }
+  .wearable-outer {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,158,255,0.05), transparent);
+    border: 2px solid rgba(79,158,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .wearable-inner {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: var(--faint); border: 2px solid rgba(79,158,255,0.3);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2px;
+  }
+  .wearable-bpm { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 700; color: var(--accent); }
+  .wearable-label { font-size: 10px; color: var(--muted); }
+
+  /* ── LOCATION HISTORY ─────────────────────────────── */
+  .loc-history-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--faint); margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+  .loc-history-item:hover { background: var(--card2); }
+  .loc-history-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .loc-history-line {
+    width: 2px; height: 20px; background: var(--border);
+    margin-left: 4px; margin-bottom: -14px; margin-top: -6px;
+  }
+  .loc-time { font-size: 11px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+  /* ── REPORTS ──────────────────────────────────────── */
+  .report-bar {
+    height: 8px; background: var(--faint); border-radius: 4px;
+    overflow: hidden; margin-top: 8px;
+  }
+  .report-bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s ease; }
+
+  /* ── PROFILE FORM ─────────────────────────────────── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; letter-spacing: 0.5px; }
+  .form-input {
+    width: 100%; padding: 10px 14px; border-radius: 10px;
+    background: var(--faint); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-select {
+    width: 100%; padding: 10px 14px; border-radius: 10px;
+    background: var(--faint); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    outline: none; cursor: pointer;
+  }
+  .save-btn {
+    padding: 10px 24px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; color: white; font-weight: 600; font-size: 14px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .save-btn:hover { transform: scale(1.03); opacity: 0.95; }
+
+  /* ── THEME SELECTOR ───────────────────────────────── */
+  .theme-dot {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: all 0.2s;
+  }
+  .theme-dot.active { border-color: white; transform: scale(1.1); }
+
+  /* ── CHIP ─────────────────────────────────────────── */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .chip.blue { background: rgba(79,158,255,0.12); color: var(--accent); }
+  .chip.green { background: rgba(34,197,94,0.12); color: var(--green); }
+  .chip.red { background: rgba(239,68,68,0.12); color: var(--red); }
+  .chip.orange { background: rgba(249,115,22,0.12); color: var(--orange); }
+  .chip.purple { background: rgba(124,92,252,0.12); color: var(--accent2); }
+
+  /* ── SECTION HEADER ───────────────────────────────── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; }
+  .see-all { font-size: 12px; color: var(--accent); cursor: pointer; transition: opacity 0.2s; }
+  .see-all:hover { opacity: 0.7; }
+
+  /* ── DIVIDER ──────────────────────────────────────── */
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* ── QUICK ACTION ─────────────────────────────────── */
+  .quick-action {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 16px; border-radius: 14px;
+    background: var(--faint); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.25s ease; text-align: center;
+  }
+  .quick-action:hover { background: var(--card2); transform: translateY(-2px); border-color: rgba(79,158,255,0.3); }
+  .quick-action .icon { font-size: 26px; }
+  .quick-action .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* ── VOICE BTN ────────────────────────────────────── */
+  .voice-btn {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; color: white; font-size: 22px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; box-shadow: 0 4px 20px rgba(79,158,255,0.4);
+    margin: 0 auto;
+  }
+  .voice-btn:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(79,158,255,0.6); }
+  .voice-btn.listening {
+    animation: borderGlow 1s ease-in-out infinite;
+    box-shadow: 0 0 0 8px rgba(79,158,255,0.2), 0 4px 20px rgba(79,158,255,0.4);
+  }
+
+  /* ── SAFE ZONES ───────────────────────────────────── */
+  .safe-zone {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--faint); margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+  .safe-zone:hover { background: var(--card2); }
+  .safe-zone-icon { font-size: 20px; }
+  .safe-toggle {
+    width: 40px; height: 22px; border-radius: 11px; margin-left: auto;
+    background: var(--card2); border: 1px solid var(--border);
+    cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0;
+  }
+  .safe-toggle.on { background: var(--green); border-color: var(--green); }
+  .safe-toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: white;
+    transition: transform 0.2s;
+  }
+  .safe-toggle.on::after { transform: translateX(18px); }
+
+  /* ── MOBILE HAMBURGER ─────────────────────────────── */
+  .hamburger {
+    display: none; position: fixed; top: 16px; left: 16px;
+    z-index: 200; width: 38px; height: 38px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-main { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); box-shadow: 8px 0 32px rgba(0,0,0,0.5); }
+    .main { margin-left: 0; padding: 72px 16px 24px; }
+    .hamburger { display: flex; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .topbar-actions .sos-btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SOS Modal -->
+<div class="modal-overlay" id="sosModal">
+  <div class="modal">
+    <div style="font-size:40px;margin-bottom:12px;">🚨</div>
+    <div class="modal-title">Send SOS Alert?</div>
+    <div class="modal-sub">This will immediately notify all emergency contacts and share the live location of <strong>Arjun Sharma</strong> with nearby police stations.</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('sosModal')">Cancel</button>
+      <button class="btn-sos-confirm" onclick="confirmSOS()">🚨 Send SOS Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🛡️</div>
+    <div>
+      <div class="logo-text"><span>Guardian</span>Care</div>
+      <div class="logo-sub">Caregiver Dashboard v2.1</div>
+    </div>
+  </div>
+
+  <div class="nav-section">Main</div>
+  <a class="nav-item active" onclick="showPage('dashboard', this)"><span class="nav-icon">🏠</span> Dashboard</a>
+  <a class="nav-item" onclick="showPage('location', this)"><span class="nav-icon">📍</span> Live Location <span class="nav-badge green">LIVE</span></a>
+  <a class="nav-item" onclick="showPage('medicine', this)"><span class="nav-icon">💊</span> Medicine <span class="nav-badge">2</span></a>
+  <a class="nav-item" onclick="showPage('todo', this)"><span class="nav-icon">✅</span> To-Do List</a>
+
+  <div class="nav-section">Safety</div>
+  <a class="nav-item" onclick="showPage('contacts', this)"><span class="nav-icon">📞</span> Emergency Contacts</a>
+  <a class="nav-item" onclick="showPage('police', this)"><span class="nav-icon">🚔</span> Nearby Police</a>
+  <a class="nav-item" onclick="showPage('safezones', this)"><span class="nav-icon">🗺️</span> Safe Zones</a>
+  <a class="nav-item" onclick="showPage('reports', this)"><span class="nav-icon">📊</span> Health Reports</a>
+
+  <div class="nav-section">Settings</div>
+  <a class="nav-item" onclick="showPage('notifications', this)"><span class="nav-icon">🔔</span> Notifications <span class="nav-badge">5</span></a>
+  <a class="nav-item" onclick="showPage('profile', this)"><span class="nav-icon">👤</span> Profile</a>
+
+  <div class="sidebar-bottom">
+    <div class="user-card" onclick="showPage('profile', null)" style="margin-bottom:8px">
+      <div class="avatar" id="sidebarAvatar" style="font-size:18px">👩</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarUserName">Loading…</div>
+        <div class="user-role" id="sidebarUserRole">GuardianCare</div>
+      </div>
+      <div class="status-dot"></div>
+    </div>
+    <div onclick="logout()" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:13px;transition:all 0.2s" onmouseover="this.style.background='rgba(239,68,68,0.1)';this.style.color='#ef4444'" onmouseout="this.style.background='transparent';this.style.color='var(--muted)'">
+      <span>🚪</span><span>Sign Out</span>
+    </div>
+  </div>
+</nav>
+
+<!-- Hamburger -->
+<div class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</div>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="page-sub" id="pageSub">Welcome back, Priya 👋</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="showPage('notifications', null)" title="Notifications">
+        🔔<div class="dot"></div>
+      </div>
+      <div class="icon-btn" onclick="toggleVoice()" id="voiceBtn" title="Voice Assistant">🎙️</div>
+      <button class="sos-btn" onclick="openModal('sosModal')">🚨 <span>SOS</span></button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="grid-4">
+      <div class="stat-card blue fade-up" style="animation-delay:0.05s">
+        <div class="stat-icon blue">📍</div>
+        <div class="stat-value">Home</div>
+        <div class="stat-label">Current Location</div>
+        <div class="stat-change up">↑ Updated 2 min ago</div>
+      </div>
+      <div class="stat-card green fade-up" style="animation-delay:0.1s">
+        <div class="stat-icon green">💊</div>
+        <div class="stat-value">4/6</div>
+        <div class="stat-label">Meds Taken Today</div>
+        <div class="stat-change up">✓ 2 remaining</div>
+      </div>
+      <div class="stat-card orange fade-up" style="animation-delay:0.15s">
+        <div class="stat-icon orange">✅</div>
+        <div class="stat-value">7/10</div>
+        <div class="stat-label">Tasks Completed</div>
+        <div class="stat-change up">↑ 70% today</div>
+      </div>
+      <div class="stat-card purple fade-up" style="animation-delay:0.2s">
+        <div class="stat-icon purple">❤️</div>
+        <div class="stat-value">78</div>
+        <div class="stat-label">Heart Rate (BPM)</div>
+        <div class="stat-change up">✓ Normal range</div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <!-- Left Column -->
+      <div>
+        <!-- Live Map -->
+        <div class="card fade-up" style="padding:0;overflow:hidden;margin-bottom:20px;animation-delay:0.25s">
+          <div style="padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="card-title">📍 Live Location</div>
+              <div class="card-sub">Real-time tracking • Updated 2 min ago</div>
+            </div>
+            <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+          </div>
+          <div class="map-container" style="border-radius:0;border:none;height:280px;margin-top:12px">
+            <div class="map-bg" id="dashMap">
+              <div class="map-grid"></div>
+              <!-- Roads -->
+              <div class="map-road" style="left:0;right:0;top:50%;height:14px;transform:translateY(-50%);opacity:0.5"></div>
+              <div class="map-road" style="top:0;bottom:0;left:40%;width:14px;opacity:0.5"></div>
+              <div class="map-road" style="left:10%;right:10%;top:30%;height:8px;opacity:0.3"></div>
+              <div class="map-road" style="left:10%;right:10%;top:70%;height:8px;opacity:0.3"></div>
+              <!-- Home Pin -->
+              <div class="map-pin" style="left:42%;top:44%">
+                <div class="pin-label">🏠 Arjun's Home</div>
+                <div class="pin-dot" style="background:#4f9eff">
+                  <div class="pin-ring" style="border:2px solid #4f9eff"></div>
+                </div>
+              </div>
+              <!-- Police pin -->
+              <div class="map-pin" style="left:65%;top:28%">
+                <div class="pin-label">🚔 Satellite Police</div>
+                <div class="pin-dot" style="background:#f97316">
+                  <div class="pin-ring" style="border:2px solid #f97316"></div>
+                </div>
+              </div>
+              <!-- Hospital pin -->
+              <div class="map-pin" style="left:20%;top:60%">
+                <div class="pin-label">🏥 Apollo Hospital</div>
+                <div class="pin-dot" style="background:#22c55e">
+                  <div class="pin-ring" style="border:2px solid #22c55e"></div>
+                </div>
+              </div>
+              <div class="map-controls">
+                <div class="map-btn">＋</div>
+                <div class="map-btn">－</div>
+                <div class="map-btn" onclick="showPage('location', null)">⤢</div>
+              </div>
+              <div class="map-info">
+                <div>
+                  <div class="loc-name">Prahladnagar, Ahmedabad</div>
+                  <div class="loc-text" style="color:var(--muted)">23.0195° N, 72.5057° E · 420m from safe zone</div>
+                </div>
+                <div class="live-badge"><div class="live-dot"></div> GPS Active</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card fade-up" style="margin-bottom:20px;animation-delay:0.3s">
+          <div class="section-header" style="margin-bottom:16px">
+            <div class="section-title">⚡ Quick Actions</div>
+          </div>
+          <div class="grid-4" style="margin-bottom:0">
+            <div class="quick-action" onclick="showPage('medicine', null)">
+              <div class="icon">💊</div><div class="label">Meds Log</div>
+            </div>
+            <div class="quick-action" onclick="openModal('sosModal')">
+              <div class="icon">🚨</div><div class="label">SOS Alert</div>
+            </div>
+            <div class="quick-action" onclick="showPage('police', null)">
+              <div class="icon">🚔</div><div class="label">Call Police</div>
+            </div>
+            <div class="quick-action" onclick="showPage('reports', null)">
+              <div class="icon">📊</div><div class="label">Health Report</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Medicine -->
+        <div class="card fade-up" style="animation-delay:0.35s">
+          <div class="section-header">
+            <div class="section-title">💊 Today's Medicines</div>
+            <div class="see-all" onclick="showPage('medicine', null)">See all →</div>
+          </div>
+          <div class="med-item">
+            <div class="med-icon" style="background:rgba(79,158,255,0.15)">💊</div>
+            <div>
+              <div class="med-name">Metformin 500mg</div>
+              <div class="med-time">8:00 AM · After breakfast</div>
+            </div>
+            <div class="med-status taken">✓ Taken</div>
+          </div>
+          <div class="med-item">
+            <div class="med-icon" style="background:rgba(234,179,8,0.15)">🌿</div>
+            <div>
+              <div class="med-name">Vitamin B12</div>
+              <div class="med-time">1:00 PM · With lunch</div>
+            </div>
+            <div class="med-status pending">⏳ Pending</div>
+          </div>
+          <div class="med-item">
+            <div class="med-icon" style="background:rgba(239,68,68,0.15)">❤️</div>
+            <div>
+              <div class="med-name">Amlodipine 5mg</div>
+              <div class="med-time">9:00 PM · Before sleep</div>
+            </div>
+            <div class="med-status pending">⏳ Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <!-- Wearable Health -->
+        <div class="card fade-up" style="animation-delay:0.25s;margin-bottom:20px">
+          <div class="section-header">
+            <div class="section-title">⌚ Wearable Data</div>
+            <div class="chip blue">Synced</div>
+          </div>
+          <div class="wearable-ring">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(79,158,255,0.1)" stroke-width="10"/>
+              <circle cx="70" cy="70" r="58" fill="none" stroke="var(--accent)" stroke-width="10"
+                stroke-dasharray="364" stroke-dashoffset="91" stroke-linecap="round"
+                transform="rotate(-90 70 70)" class="progress-ring-circle"/>
+              <text x="70" y="65" fill="#e2e8f0" text-anchor="middle" font-family="Sora" font-size="26" font-weight="700">78</text>
+              <text x="70" y="82" fill="#64748b" text-anchor="middle" font-family="DM Sans" font-size="11">BPM</text>
+            </svg>
+          </div>
+          <div class="grid-3" style="margin-bottom:0">
+            <div class="vital-card">
+              <div class="vital-icon">🩸</div>
+              <div class="vital-value" style="color:#ef4444">98<span class="vital-unit">%</span></div>
+              <div class="vital-label">SpO₂</div>
+              <div class="vital-bar"><div class="vital-bar-fill" style="width:98%;background:#ef4444"></div></div>
+            </div>
+            <div class="vital-card">
+              <div class="vital-icon">🚶</div>
+              <div class="vital-value" style="color:#22c55e">4.2<span class="vital-unit">k</span></div>
+              <div class="vital-label">Steps</div>
+              <div class="vital-bar"><div class="vital-bar-fill" style="width:42%;background:#22c55e"></div></div>
+            </div>
+            <div class="vital-card">
+              <div class="vital-icon">😴</div>
+              <div class="vital-value" style="color:#7c5cfc">6.8<span class="vital-unit">h</span></div>
+              <div class="vital-label">Sleep</div>
+              <div class="vital-bar"><div class="vital-bar-fill" style="width:85%;background:#7c5cfc"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="card fade-up" style="animation-delay:0.3s;margin-bottom:20px">
+          <div class="section-header">
+            <div class="section-title">🔔 Recent Alerts</div>
+            <div class="see-all" onclick="showPage('notifications', null)">See all →</div>
+          </div>
+          <div class="notif-item warn unread">
+            <div class="notif-icon">⚠️</div>
+            <div>
+              <div class="notif-title">Medication Reminder</div>
+              <div class="notif-desc">Vitamin B12 dose due at 1:00 PM</div>
+              <div class="notif-time">10 minutes ago</div>
+            </div>
+            <div class="notif-unread-dot"></div>
+          </div>
+          <div class="notif-item info unread">
+            <div class="notif-icon">📍</div>
+            <div>
+              <div class="notif-title">Location Check-in</div>
+              <div class="notif-desc">Arjun arrived home at 11:30 AM</div>
+              <div class="notif-time">1 hour ago</div>
+            </div>
+            <div class="notif-unread-dot"></div>
+          </div>
+          <div class="notif-item success">
+            <div class="notif-icon">✅</div>
+            <div>
+              <div class="notif-title">Morning Meds Done</div>
+              <div class="notif-desc">Metformin taken successfully</div>
+              <div class="notif-time">3 hours ago</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Assistant Card -->
+        <div class="card fade-up" style="animation-delay:0.35s;text-align:center">
+          <div class="section-title" style="margin-bottom:6px">🎙️ Voice Assistant</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Ask about location, meds, or send an alert</div>
+          <button class="voice-btn" id="voiceBtnMain" onclick="toggleVoice()">🎙️</button>
+          <div id="voiceStatus" style="font-size:12px;color:var(--muted);margin-top:12px">Tap to activate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCATION PAGE -->
+  <div class="page" id="page-location">
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card blue"><div class="stat-icon blue">📍</div><div class="stat-value">Home</div><div class="stat-label">Current Zone</div></div>
+      <div class="stat-card green"><div class="stat-icon green">🛡️</div><div class="stat-value">Safe</div><div class="stat-label">Zone Status</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">📡</div><div class="stat-value">GPS</div><div class="stat-label">Signal Active</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">🔋</div><div class="stat-value">82%</div><div class="stat-label">Device Battery</div></div>
+    </div>
+    <div class="grid-main">
+      <div>
+        <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px">
+          <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
+            <div class="section-title">🗺️ Real-Time Map</div>
+            <div class="live-badge"><div class="live-dot"></div> LIVE GPS</div>
+          </div>
+          <div class="map-container" style="border-radius:0;border:none;height:380px">
+            <div class="map-bg">
+              <div class="map-grid"></div>
+              <div class="map-road" style="left:0;right:0;top:50%;height:18px;transform:translateY(-50%)"></div>
+              <div class="map-road" style="top:0;bottom:0;left:38%;width:18px"></div>
+              <div class="map-road" style="left:5%;right:5%;top:25%;height:10px;opacity:0.4"></div>
+              <div class="map-road" style="left:5%;right:5%;top:75%;height:10px;opacity:0.4"></div>
+              <!-- Safe Zone Circle -->
+              <svg style="position:absolute;inset:0;width:100%;height:100%">
+                <circle cx="43%" cy="50%" r="70" fill="rgba(34,197,94,0.07)" stroke="rgba(34,197,94,0.3)" stroke-width="1.5" stroke-dasharray="6 4"/>
+              </svg>
+              <div class="map-pin" style="left:40%;top:46%">
+                <div class="pin-label">🏠 Arjun · Home</div>
+                <div class="pin-dot" style="background:#4f9eff;width:20px;height:20px;border-width:3px">
+                  <div class="pin-ring" style="border:2px solid #4f9eff"></div>
+                </div>
+              </div>
+              <div class="map-pin" style="left:66%;top:22%"><div class="pin-label">🚔 Satellite PS</div><div class="pin-dot" style="background:#f97316"></div></div>
+              <div class="map-pin" style="left:18%;top:62%"><div class="pin-label">🏥 Apollo</div><div class="pin-dot" style="background:#22c55e"></div></div>
+              <div class="map-pin" style="left:74%;top:56%"><div class="pin-label">🏪 Reliance</div><div class="pin-dot" style="background:#7c5cfc"></div></div>
+              <div class="map-controls">
+                <div class="map-btn">＋</div><div class="map-btn">－</div>
+                <div class="map-btn">⌖</div>
+              </div>
+              <div class="map-info">
+                <div>
+                  <div class="loc-name">Prahladnagar, Ahmedabad – 380015</div>
+                  <div class="loc-text" style="color:var(--muted)">23.0195°N 72.5057°E · ±5m accuracy</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="chip green">✓ Safe Zone</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title" style="margin-bottom:14px">🕐 Location History</div>
+          <div class="loc-history-item">
+            <div class="loc-history-dot" style="background:#4f9eff"></div>
+            <div><div style="font-size:13px;font-weight:500">Home</div><div style="font-size:11px;color:var(--muted)">Prahladnagar</div></div>
+            <div class="loc-time">Now</div>
+          </div>
+          <div class="loc-history-line"></div>
+          <div class="loc-history-item">
+            <div class="loc-history-dot" style="background:#22c55e"></div>
+            <div><div style="font-size:13px;font-weight:500">Apollo Hospital</div><div style="font-size:11px;color:var(--muted)">Regular check-up</div></div>
+            <div class="loc-time">9:30 AM</div>
+          </div>
+          <div class="loc-history-line"></div>
+          <div class="loc-history-item">
+            <div class="loc-history-dot" style="background:#7c5cfc"></div>
+            <div><div style="font-size:13px;font-weight:500">Home</div><div style="font-size:11px;color:var(--muted)">Prahladnagar</div></div>
+            <div class="loc-time">7:00 AM</div>
+          </div>
+          <div class="loc-history-line"></div>
+          <div class="loc-history-item">
+            <div class="loc-history-dot" style="background:#f97316"></div>
+            <div><div style="font-size:13px;font-weight:500">Morning Walk</div><div style="font-size:11px;color:var(--muted)">Jogging Park</div></div>
+            <div class="loc-time">6:15 AM</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px">📡 Device Info</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">Device ID</span><span>GB-001-ARJ</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">Network</span><span class="chip green">Online</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">Battery</span>
+              <span>82% <span style="color:var(--green)">⚡ Charging</span></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">Last sync</span><span>2 min ago</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">GPS Accuracy</span><span>±5 meters</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDICINE PAGE -->
+  <div class="page" id="page-medicine">
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">4</div><div class="stat-label">Taken Today</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">⏳</div><div class="stat-value">2</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📅</div><div class="stat-value">6</div><div class="stat-label">Total Doses</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">📈</div><div class="stat-value">87%</div><div class="stat-label">Weekly Compliance</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🌅 Morning</div>
+          <div class="chip green">8:00 AM</div>
+        </div>
+        <div class="med-item" onclick="markMed(this, 'taken')">
+          <div class="med-icon" style="background:rgba(79,158,255,0.15)">💊</div>
+          <div><div class="med-name">Metformin 500mg</div><div class="med-time">After breakfast · Diabetes</div></div>
+          <div class="med-status taken">✓ Taken</div>
+        </div>
+        <div class="med-item" onclick="markMed(this, 'taken')">
+          <div class="med-icon" style="background:rgba(124,92,252,0.15)">🫀</div>
+          <div><div class="med-name">Aspirin 75mg</div><div class="med-time">With water · Heart health</div></div>
+          <div class="med-status taken">✓ Taken</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🌤️ Afternoon</div>
+          <div class="chip orange">1:00 PM</div>
+        </div>
+        <div class="med-item" onclick="markMed(this, 'pending')">
+          <div class="med-icon" style="background:rgba(234,179,8,0.15)">🌿</div>
+          <div><div class="med-name">Vitamin B12 500mcg</div><div class="med-time">With lunch · Supplement</div></div>
+          <div class="med-status pending">⏳ Pending</div>
+        </div>
+        <div class="med-item" onclick="markMed(this, 'pending')">
+          <div class="med-icon" style="background:rgba(34,197,94,0.15)">🧴</div>
+          <div><div class="med-name">Vitamin D3 1000IU</div><div class="med-time">After lunch · Supplement</div></div>
+          <div class="med-status pending">⏳ Pending</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🌆 Evening</div>
+          <div class="chip blue">6:00 PM</div>
+        </div>
+        <div class="med-item" onclick="markMed(this, 'taken')">
+          <div class="med-icon" style="background:rgba(239,68,68,0.15)">❤️</div>
+          <div><div class="med-name">Amlodipine 5mg</div><div class="med-time">With snack · BP control</div></div>
+          <div class="med-status taken">✓ Taken</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🌙 Night</div>
+          <div class="chip purple">9:00 PM</div>
+        </div>
+        <div class="med-item" onclick="markMed(this, 'taken')">
+          <div class="med-icon" style="background:rgba(124,92,252,0.15)">💙</div>
+          <div><div class="med-name">Atorvastatin 10mg</div><div class="med-time">Before sleep · Cholesterol</div></div>
+          <div class="med-status taken">✓ Taken</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compliance Chart -->
+    <div class="card" style="margin-top:4px">
+      <div class="section-title" style="margin-bottom:16px">📈 Weekly Compliance</div>
+      <div style="display:flex;gap:8px;align-items:flex-end;height:80px">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--accent);border-radius:4px;width:100%;transition:height 0.8s" id="bar0"></div>
+          <div style="font-size:10px;color:var(--muted)">Mon</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--accent);border-radius:4px;width:100%;transition:height 0.8s" id="bar1"></div>
+          <div style="font-size:10px;color:var(--muted)">Tue</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--green);border-radius:4px;width:100%;transition:height 0.8s" id="bar2"></div>
+          <div style="font-size:10px;color:var(--muted)">Wed</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--accent);border-radius:4px;width:100%;transition:height 0.8s" id="bar3"></div>
+          <div style="font-size:10px;color:var(--muted)">Thu</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--orange);border-radius:4px;width:100%;transition:height 0.8s" id="bar4"></div>
+          <div style="font-size:10px;color:var(--muted)">Fri</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--green);border-radius:4px;width:100%;transition:height 0.8s" id="bar5"></div>
+          <div style="font-size:10px;color:var(--muted)">Sat</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="background:var(--accent2);border-radius:4px;width:100%;transition:height 0.8s" id="bar6"></div>
+          <div style="font-size:10px;color:var(--muted)">Sun</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO PAGE -->
+  <div class="page" id="page-todo">
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card blue"><div class="stat-icon blue">📝</div><div class="stat-value" id="todoTotal">10</div><div class="stat-label">Total Tasks</div></div>
+      <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value" id="todoDone">7</div><div class="stat-label">Completed</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">⏰</div><div class="stat-value" id="todoPending">3</div><div class="stat-label">Remaining</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">➕ Add Task</div>
+        <div class="todo-input-wrap">
+          <input class="todo-input" id="todoInput" placeholder="Add a new task for Arjun…" onkeydown="if(event.key==='Enter') addTodo()">
+          <button class="add-btn" onclick="addTodo()">Add</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <select id="todoPriority" class="form-select" style="flex:1;font-size:12px;padding:8px 10px">
+            <option value="high">🔴 High Priority</option>
+            <option value="medium" selected>🟡 Medium Priority</option>
+            <option value="low">🟢 Low Priority</option>
+          </select>
+        </div>
+        <div id="todoList"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">📊 Progress</div>
+        <div style="display:flex;align-items:center;justify-content:center;margin:20px 0">
+          <svg width="140" height="140">
+            <circle cx="70" cy="70" r="55" fill="none" stroke="var(--border)" stroke-width="12"/>
+            <circle cx="70" cy="70" r="55" fill="none" stroke="var(--green)" stroke-width="12"
+              stroke-dasharray="345" stroke-dashoffset="104" stroke-linecap="round"
+              transform="rotate(-90 70 70)" id="progressCircle"/>
+            <text x="70" y="65" fill="#e2e8f0" text-anchor="middle" font-family="Sora" font-size="22" font-weight="700" id="progressPct">70%</text>
+            <text x="70" y="82" fill="#64748b" text-anchor="middle" font-family="DM Sans" font-size="11">completed</text>
+          </svg>
+        </div>
+        <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:16px">Keep it up! 3 tasks left.</div>
+        <hr class="divider">
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px">Priority breakdown</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between">
+          <span>🔴 High (2)</span><span style="color:var(--text)">1/2 done</span>
+        </div>
+        <div class="report-bar"><div class="report-bar-fill" style="width:50%;background:#ef4444"></div></div>
+        <div style="font-size:12px;color:var(--muted);margin:10px 0 6px;display:flex;justify-content:space-between">
+          <span>🟡 Medium (5)</span><span style="color:var(--text)">4/5 done</span>
+        </div>
+        <div class="report-bar"><div class="report-bar-fill" style="width:80%;background:#eab308"></div></div>
+        <div style="font-size:12px;color:var(--muted);margin:10px 0 6px;display:flex;justify-content:space-between">
+          <span>🟢 Low (3)</span><span style="color:var(--text)">2/3 done</span>
+        </div>
+        <div class="report-bar"><div class="report-bar-fill" style="width:66%;background:#22c55e"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTS PAGE -->
+  <div class="page" id="page-contacts">
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-header">
+        <div class="section-title">📞 Emergency Contacts</div>
+        <button class="add-btn" style="font-size:12px;padding:7px 14px" onclick="showToast('👋','Feature coming soon!','blue')">+ Add Contact</button>
+      </div>
+      <div class="contact-card">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626)">PS</div>
+        <div><div class="contact-name">Priya Sharma</div><div class="contact-rel">👩 Wife · Primary Guardian</div><div class="contact-phone">📱 +91 98765 43210</div></div>
+        <div class="contact-actions">
+          <button class="call-btn phone" onclick="showToast('📞','Calling Priya Sharma…','green')">📞</button>
+          <button class="call-btn msg" onclick="showToast('💬','Opening messages…','blue')">💬</button>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#f97316,#ea580c)">RS</div>
+        <div><div class="contact-name">Raj Sharma</div><div class="contact-rel">👨 Son · Secondary</div><div class="contact-phone">📱 +91 87654 32109</div></div>
+        <div class="contact-actions">
+          <button class="call-btn phone" onclick="showToast('📞','Calling Raj Sharma…','green')">📞</button>
+          <button class="call-btn msg" onclick="showToast('💬','Opening messages…','blue')">💬</button>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">DK</div>
+        <div><div class="contact-name">Dr. Kapoor</div><div class="contact-rel">🏥 Family Doctor</div><div class="contact-phone">📱 +91 79876 54321</div></div>
+        <div class="contact-actions">
+          <button class="call-btn phone" onclick="showToast('📞','Calling Dr. Kapoor…','green')">📞</button>
+          <button class="call-btn msg" onclick="showToast('💬','Opening messages…','blue')">💬</button>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#7c5cfc,#6d28d9)">AM</div>
+        <div><div class="contact-name">Anika Mehta</div><div class="contact-rel">👩 Neighbour · Trusted</div><div class="contact-phone">📱 +91 76543 21098</div></div>
+        <div class="contact-actions">
+          <button class="call-btn phone" onclick="showToast('📞','Calling Anika Mehta…','green')">📞</button>
+          <button class="call-btn msg" onclick="showToast('💬','Opening messages…','blue')">💬</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">🆘 One-Tap Emergency</div>
+      <div class="grid-3">
+        <button onclick="showToast('🚑','Ambulance being called: 108','red')" style="padding:14px;border-radius:12px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'">🚑 Ambulance<br><span style="font-size:11px;font-weight:400;opacity:0.7">Dial 108</span></button>
+        <button onclick="showToast('🚔','Police being called: 100','orange')" style="padding:14px;border-radius:12px;background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.3);color:#f97316;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(249,115,22,0.2)'" onmouseout="this.style.background='rgba(249,115,22,0.12)'">🚔 Police<br><span style="font-size:11px;font-weight:400;opacity:0.7">Dial 100</span></button>
+        <button onclick="showToast('🔥','Fire brigade being called: 101','blue')" style="padding:14px;border-radius:12px;background:rgba(79,158,255,0.12);border:1px solid rgba(79,158,255,0.3);color:#4f9eff;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(79,158,255,0.2)'" onmouseout="this.style.background='rgba(79,158,255,0.12)'">🔥 Fire<br><span style="font-size:11px;font-weight:400;opacity:0.7">Dial 101</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLICE PAGE -->
+  <div class="page" id="page-police">
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-title" style="margin-bottom:6px">🚔 Nearby Police Stations</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Based on current location · Prahladnagar, Ahmedabad</div>
+      <div class="police-item">
+        <div class="police-dot open"></div>
+        <div style="font-size:20px">🚔</div>
+        <div style="flex:1">
+          <div class="police-name">Satellite Police Station</div>
+          <div class="police-dist">1.2 km away · SG Highway</div>
+          <div class="police-phone">📞 079-26925000</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <div class="chip green">Open 24/7</div>
+          <button class="call-btn phone" onclick="showToast('📞','Calling Satellite PS…','green')" style="width:auto;padding:6px 14px;font-size:12px;font-weight:500">Call Now</button>
+        </div>
+      </div>
+      <div class="police-item">
+        <div class="police-dot open"></div>
+        <div style="font-size:20px">🚔</div>
+        <div style="flex:1">
+          <div class="police-name">Prahladnagar PS</div>
+          <div class="police-dist">2.1 km away · 132 Ring Road</div>
+          <div class="police-phone">📞 079-26740100</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <div class="chip green">Open 24/7</div>
+          <button class="call-btn phone" onclick="showToast('📞','Calling Prahladnagar PS…','green')" style="width:auto;padding:6px 14px;font-size:12px;font-weight:500">Call Now</button>
+        </div>
+      </div>
+      <div class="police-item">
+        <div class="police-dot busy"></div>
+        <div style="font-size:20px">🚓</div>
+        <div style="flex:1">
+          <div class="police-name">Bodakdev Police Station</div>
+          <div class="police-dist">3.4 km away · Bodakdev</div>
+          <div class="police-phone">📞 079-26872101</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <div class="chip orange">Busy</div>
+          <button class="call-btn phone" onclick="showToast('📞','Calling Bodakdev PS…','green')" style="width:auto;padding:6px 14px;font-size:12px;font-weight:500">Call Now</button>
+        </div>
+      </div>
+      <div class="police-item">
+        <div class="police-dot open"></div>
+        <div style="font-size:20px">🏛️</div>
+        <div style="flex:1">
+          <div class="police-name">Ahmedabad City Control</div>
+          <div class="police-dist">Central Command Room</div>
+          <div class="police-phone">📞 100 (Emergency)</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <div class="chip green">Always</div>
+          <button class="call-btn phone" onclick="showToast('📞','Dialling 100…','green')" style="width:auto;padding:6px 14px;font-size:12px;font-weight:500">Call 100</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFE ZONES PAGE -->
+  <div class="page" id="page-safezones">
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card green"><div class="stat-icon green">🛡️</div><div class="stat-value">3</div><div class="stat-label">Active Zones</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">✅</div><div class="stat-value">Inside</div><div class="stat-label">Current Status</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">🔔</div><div class="stat-value">2</div><div class="stat-label">Alerts Today</div></div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-title" style="margin-bottom:14px">🗺️ Manage Safe Zones</div>
+      <div class="safe-zone">
+        <div class="safe-zone-icon">🏠</div>
+        <div>
+          <div style="font-size:14px;font-weight:500">Home – Prahladnagar</div>
+          <div style="font-size:12px;color:var(--muted)">Radius: 200m · 24/7</div>
+        </div>
+        <div class="chip green" style="margin-left:8px">Active</div>
+        <div class="safe-toggle on" onclick="toggleZone(this)"></div>
+      </div>
+      <div class="safe-zone">
+        <div class="safe-zone-icon">🏥</div>
+        <div>
+          <div style="font-size:14px;font-weight:500">Apollo Hospital</div>
+          <div style="font-size:12px;color:var(--muted)">Radius: 100m · Medical visits</div>
+        </div>
+        <div class="chip green" style="margin-left:8px">Active</div>
+        <div class="safe-toggle on" onclick="toggleZone(this)"></div>
+      </div>
+      <div class="safe-zone">
+        <div class="safe-zone-icon">🏪</div>
+        <div>
+          <div style="font-size:14px;font-weight:500">Reliance Fresh Market</div>
+          <div style="font-size:12px;color:var(--muted)">Radius: 80m · Shopping</div>
+        </div>
+        <div class="chip green" style="margin-left:8px">Active</div>
+        <div class="safe-toggle on" onclick="toggleZone(this)"></div>
+      </div>
+      <div class="safe-zone">
+        <div class="safe-zone-icon">🌳</div>
+        <div>
+          <div style="font-size:14px;font-weight:500">Jogging Park</div>
+          <div style="font-size:12px;color:var(--muted)">Radius: 150m · Morning only</div>
+        </div>
+        <div class="chip orange" style="margin-left:8px">Paused</div>
+        <div class="safe-toggle" onclick="toggleZone(this)"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">⚙️ Alert Settings</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;font-weight:500">Exit zone notification</div>
+            <div style="font-size:11px;color:var(--muted)">Alert when Arjun leaves a safe zone</div>
+          </div>
+          <div class="safe-toggle on" onclick="toggleZone(this)"></div>
+        </div>
+        <hr class="divider">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;font-weight:500">Entry notification</div>
+            <div style="font-size:11px;color:var(--muted)">Alert when Arjun enters a safe zone</div>
+          </div>
+          <div class="safe-toggle on" onclick="toggleZone(this)"></div>
+        </div>
+        <hr class="divider">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;font-weight:500">Night-time curfew</div>
+            <div style="font-size:11px;color:var(--muted)">Alert if outside home after 10 PM</div>
+          </div>
+          <div class="safe-toggle" onclick="toggleZone(this)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEALTH REPORTS PAGE -->
+  <div class="page" id="page-reports">
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card blue"><div class="stat-icon blue">❤️</div><div class="stat-value">78</div><div class="stat-label">Avg. Heart Rate</div></div>
+      <div class="stat-card green"><div class="stat-icon green">🚶</div><div class="stat-value">4.2k</div><div class="stat-label">Steps Today</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">😴</div><div class="stat-value">6.8h</div><div class="stat-label">Avg. Sleep</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">💊</div><div class="stat-value">87%</div><div class="stat-label">Med Compliance</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">❤️ Heart Rate (7 days)</div>
+        <div style="display:flex;gap:6px;align-items:flex-end;height:100px">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#4f9eff;border-radius:4px;width:100%;height:62px"></div><div style="font-size:10px;color:var(--muted)">M</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#4f9eff;border-radius:4px;width:100%;height:70px"></div><div style="font-size:10px;color:var(--muted)">T</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#22c55e;border-radius:4px;width:100%;height:58px"></div><div style="font-size:10px;color:var(--muted)">W</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#4f9eff;border-radius:4px;width:100%;height:74px"></div><div style="font-size:10px;color:var(--muted)">T</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#ef4444;border-radius:4px;width:100%;height:88px"></div><div style="font-size:10px;color:var(--muted)">F</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#4f9eff;border-radius:4px;width:100%;height:64px"></div><div style="font-size:10px;color:var(--muted)">S</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#7c5cfc;border-radius:4px;width:100%;height:60px"></div><div style="font-size:10px;color:var(--muted)">S</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">Range: 62–95 BPM · Average: 78 BPM</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">🚶 Daily Steps Goal</div>
+        <div style="text-align:center;margin:16px 0">
+          <svg width="130" height="130">
+            <circle cx="65" cy="65" r="52" fill="none" stroke="var(--faint)" stroke-width="10"/>
+            <circle cx="65" cy="65" r="52" fill="none" stroke="#22c55e" stroke-width="10"
+              stroke-dasharray="327" stroke-dashoffset="189" stroke-linecap="round"
+              transform="rotate(-90 65 65)"/>
+            <text x="65" y="60" fill="#e2e8f0" text-anchor="middle" font-family="Sora" font-size="18" font-weight="700">4.2k</text>
+            <text x="65" y="76" fill="#64748b" text-anchor="middle" font-family="DM Sans" font-size="10">/ 10k goal</text>
+          </svg>
+          <div style="font-size:12px;color:var(--muted)">42% of daily goal achieved</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">😴 Sleep Quality</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+              <span style="color:var(--muted)">Deep Sleep</span><span>2.1h</span>
+            </div>
+            <div class="report-bar"><div class="report-bar-fill" style="width:72%;background:#7c5cfc"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+              <span style="color:var(--muted)">Light Sleep</span><span>3.4h</span>
+            </div>
+            <div class="report-bar"><div class="report-bar-fill" style="width:85%;background:#4f9eff"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+              <span style="color:var(--muted)">REM Sleep</span><span>1.3h</span>
+            </div>
+            <div class="report-bar"><div class="report-bar-fill" style="width:50%;background:#22c55e"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">🩺 Health Summary</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--muted)">Blood Pressure</span><span class="chip green">120/80 ✓</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--muted)">Blood Sugar</span><span class="chip orange">145 mg/dL</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--muted)">SpO₂</span><span class="chip green">98% ✓</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--muted)">Temperature</span><span class="chip green">98.4°F ✓</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--muted)">Weight</span><span class="chip blue">72 kg</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <button class="save-btn" style="width:100%;margin-top:4px" onclick="showToast('📄','Health report downloaded!','green')">📄 Export Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS PAGE -->
+  <div class="page" id="page-notifications">
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card blue"><div class="stat-icon blue">🔔</div><div class="stat-value">5</div><div class="stat-label">Unread</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">⚠️</div><div class="stat-value">2</div><div class="stat-label">Warnings</div></div>
+      <div class="stat-card red" style="background:var(--card)"><div class="stat-icon" style="background:rgba(239,68,68,0.15)">🚨</div><div class="stat-value">0</div><div class="stat-label">Critical</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">All Notifications</div>
+        <button onclick="showToast('✅','All notifications marked read!','green')" style="font-size:12px;padding:6px 14px;border-radius:8px;background:var(--faint);border:1px solid var(--border);color:var(--muted);cursor:pointer">Mark all read</button>
+      </div>
+      <div class="notif-item alert unread"><div class="notif-icon">🚨</div><div><div class="notif-title">SOS Test Alert</div><div class="notif-desc">Weekly SOS test completed successfully. All contacts were reachable.</div><div class="notif-time">Today, 7:00 AM</div></div><div class="notif-unread-dot"></div></div>
+      <div class="notif-item warn unread"><div class="notif-icon">⚠️</div><div><div class="notif-title">Medication Reminder</div><div class="notif-desc">Vitamin B12 scheduled for 1:00 PM has not been taken yet.</div><div class="notif-time">Today, 1:10 PM</div></div><div class="notif-unread-dot"></div></div>
+      <div class="notif-item info unread"><div class="notif-icon">📍</div><div><div class="notif-title">Location Update</div><div class="notif-desc">Arjun has returned home after hospital visit.</div><div class="notif-time">Today, 11:30 AM</div></div><div class="notif-unread-dot"></div></div>
+      <div class="notif-item success"><div class="notif-icon">✅</div><div><div class="notif-title">Metformin Taken</div><div class="notif-desc">Morning medication logged by caregiver.</div><div class="notif-time">Today, 8:05 AM</div></div></div>
+      <div class="notif-item info"><div class="notif-icon">🏥</div><div><div class="notif-title">Doctor Appointment</div><div class="notif-desc">Reminder: Dr. Kapoor appointment tomorrow at 10:00 AM.</div><div class="notif-time">Yesterday, 6:00 PM</div></div></div>
+      <div class="notif-item warn"><div class="notif-icon">🔋</div><div><div class="notif-title">Device Battery Low</div><div class="notif-desc">Arjun's wearable was at 18% battery. Now charging (82%).</div><div class="notif-time">Yesterday, 9:00 AM</div></div></div>
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div class="page" id="page-profile">
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">👤 Care Recipient Profile</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+          <div class="avatar" style="width:64px;height:64px;font-size:22px">AS</div>
+          <div>
+            <div style="font-size:18px;font-weight:600">Arjun Sharma</div>
+            <div style="font-size:12px;color:var(--muted)">Visually Impaired · DOB: 15 Mar 1952</div>
+            <div class="chip blue" style="margin-top:6px">ID: GB-001-ARJ</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="Arjun Sharma"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" value="15 March 1952"></div>
+        <div class="form-group"><label class="form-label">Blood Group</label><select class="form-select"><option selected>B+</option><option>A+</option><option>O+</option><option>AB+</option></select></div>
+        <div class="form-group"><label class="form-label">Known Conditions</label><input class="form-input" value="Type 2 Diabetes, Hypertension"></div>
+        <div class="form-group"><label class="form-label">Allergies</label><input class="form-input" value="Penicillin"></div>
+        <button class="save-btn" onclick="showToast('💾','Recipient profile saved!','green')">Save Changes</button>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title" style="margin-bottom:16px">👤 My Profile</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+            <div class="avatar" id="profileBigAvatar" style="width:64px;height:64px;font-size:26px">👩</div>
+            <div>
+              <div id="profileBigName" style="font-size:18px;font-weight:600">Loading…</div>
+              <div id="profileBigRole" style="font-size:12px;color:var(--muted)">GuardianCare</div>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="profileCGName" placeholder="Your name"></div>
+          <div class="form-group"><label class="form-label">Role</label><input class="form-input" id="profileCGRel" placeholder="Role" readonly style="opacity:0.7;cursor:default"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="profileCGPhone" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profileCGEmail" placeholder="you@email.com" readonly style="opacity:0.7;cursor:default"></div>
+          <div style="display:flex;gap:10px">
+            <button class="save-btn" onclick="saveProfileChanges()">Save Profile</button>
+            <button onclick="logout()" style="padding:10px 20px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-weight:600;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s">🚪 Sign Out</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px">⚙️ App Settings</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:13px;font-weight:500">Dark Mode</div><div style="font-size:11px;color:var(--muted)">Always enabled</div></div>
+              <div class="safe-toggle on"></div>
+            </div>
+            <hr class="divider">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:13px;font-weight:500">Push Notifications</div><div style="font-size:11px;color:var(--muted)">All alerts enabled</div></div>
+              <div class="safe-toggle on" onclick="toggleZone(this)"></div>
+            </div>
+            <hr class="divider">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:13px;font-weight:500">Auto SOS Timeout</div><div style="font-size:11px;color:var(--muted)">30 seconds</div></div>
+              <div class="chip blue">30s</div>
+            </div>
+            <hr class="divider">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:13px;font-weight:500">App Version</div></div>
+              <div style="font-size:12px;color:var(--muted)">v2.1.0 · LJ Polytechnic</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── SESSION AUTH ─────────────────────────────────────
+let SESSION = null;
+(function(){
+  const raw = localStorage.getItem('gc_session') || sessionStorage.getItem('gc_session');
+  if (!raw) { window.location.href = 'login.html'; return; }
+  try {
+    SESSION = JSON.parse(raw);
+    if (!SESSION.loginTime || Date.now() - SESSION.loginTime > 86400000 * 7) {
+      localStorage.removeItem('gc_session'); sessionStorage.removeItem('gc_session');
+      window.location.href = 'login.html'; return;
+    }
+  } catch(e) { window.location.href = 'login.html'; }
+})();
+
+function logout() {
+  localStorage.removeItem('gc_session');
+  sessionStorage.removeItem('gc_session');
+  window.location.href = 'login.html';
+}
+
+function personalizeUI() {
+  if (!SESSION) return;
+  // Sidebar user card
+  const uname = document.getElementById('sidebarUserName');
+  const urole = document.getElementById('sidebarUserRole');
+  const uav   = document.getElementById('sidebarAvatar');
+  if (uname) uname.textContent = SESSION.name;
+  if (urole) urole.textContent = SESSION.role.charAt(0).toUpperCase() + SESSION.role.slice(1) + ' · GuardianCare';
+  if (uav) {
+    uav.textContent = SESSION.avatar || SESSION.initials || '?';
+    uav.style.background = SESSION.avatarBg || 'linear-gradient(135deg,#4f9eff,#7c5cfc)';
+    uav.style.fontSize = SESSION.avatar && SESSION.avatar.length > 1 ? '18px' : '14px';
+  }
+  // Topbar welcome
+  const sub = document.getElementById('pageSub');
+  if (sub) sub.textContent = 'Welcome back, ' + SESSION.firstName + ' 👋';
+  // Profile page
+  const pfName = document.getElementById('profileCGName');
+  const pfRel  = document.getElementById('profileCGRel');
+  const pfPhone= document.getElementById('profileCGPhone');
+  const pfEmail= document.getElementById('profileCGEmail');
+  if (pfName)  pfName.value  = SESSION.name;
+  if (pfRel)   pfRel.value   = SESSION.role.charAt(0).toUpperCase() + SESSION.role.slice(1);
+  if (pfPhone) pfPhone.value = SESSION.phone || '';
+  if (pfEmail) pfEmail.value = SESSION.email || '';
+  // Profile avatar big
+  const bigAv = document.getElementById('profileBigAvatar');
+  if (bigAv) { bigAv.textContent = SESSION.avatar || SESSION.initials; bigAv.style.background = SESSION.avatarBg || ''; bigAv.style.fontSize = SESSION.avatar?.length > 1 ? '26px' : '18px'; }
+  const bigName = document.getElementById('profileBigName');
+  if (bigName) bigName.textContent = SESSION.name;
+  const bigRole = document.getElementById('profileBigRole');
+  if (bigRole) bigRole.textContent = SESSION.role.charAt(0).toUpperCase() + SESSION.role.slice(1) + ' · GuardianCare';
+  // Recipient name
+  const rec = SESSION.recipientName || 'Arjun Sharma';
+  document.querySelectorAll('.recipient-name').forEach(el => el.textContent = rec);
+}
+
+// ── PAGE NAVIGATION ─────────────────────────────────
+const pageInfo = {
+  dashboard:     { title:'Dashboard',           sub:'Welcome back, Priya 👋' },
+  location:      { title:'Live Location',        sub:'Real-time GPS tracking' },
+  medicine:      { title:'Medicine Schedule',    sub:'Daily medication tracker' },
+  todo:          { title:'To-Do List',           sub:'Daily care tasks' },
+  contacts:      { title:'Emergency Contacts',   sub:'Quick-dial care network' },
+  police:        { title:'Nearby Police',        sub:'Safety & emergency access' },
+  safezones:     { title:'Safe Zones',           sub:'Geofence management' },
+  reports:       { title:'Health Reports',       sub:'Vitals & wellness data' },
+  notifications: { title:'Notifications',        sub:'Alerts & reminders' },
+  profile:       { title:'Profile & Settings',   sub:'Account management' },
+};
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const p = document.getElementById('page-' + id);
+  if (p) p.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const info = pageInfo[id] || {};
+  document.getElementById('pageTitle').textContent = info.title || id;
+  document.getElementById('pageSub').textContent = info.sub || '';
+
+  if (id === 'todo') initTodos();
+  if (id === 'medicine') initBars();
+  if (window.innerWidth < 769) document.getElementById('sidebar').classList.remove('open');
+}
+
+// ── SIDEBAR TOGGLE ──────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── MODAL ───────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function confirmSOS() {
+  closeModal('sosModal');
+  showToast('🚨', 'SOS alert sent! Emergency contacts & police notified.', 'red');
+  setTimeout(() => showToast('📍', 'Live location shared with 4 contacts.', 'orange'), 1500);
+  setTimeout(() => showToast('🚔', 'Satellite Police Station alerted.', 'blue'), 3000);
+}
+
+// Click outside modal to close
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ── TOAST ───────────────────────────────────────────
+const icons = { green:'✅', red:'🚨', orange:'⚠️', blue:'ℹ️', purple:'🔔' };
+function showToast(icon, msg, type = 'blue') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span class="toast-icon">${icon || icons[type]}</span><span class="toast-msg">${msg}</span><span class="toast-close" onclick="this.parentElement.remove()">✕</span>`;
+  if (type === 'red') t.style.borderColor = 'rgba(239,68,68,0.4)';
+  if (type === 'green') t.style.borderColor = 'rgba(34,197,94,0.4)';
+  if (type === 'orange') t.style.borderColor = 'rgba(249,115,22,0.4)';
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('exit'); setTimeout(() => t.remove(), 400); }, 4000);
+}
+
+// ── MEDICINE ─────────────────────────────────────────
+function markMed(el, current) {
+  const s = el.querySelector('.med-status');
+  if (s.classList.contains('taken')) {
+    s.className = 'med-status pending'; s.textContent = '⏳ Pending';
+    showToast('💊', 'Medication marked as pending.', 'orange');
+  } else {
+    s.className = 'med-status taken'; s.textContent = '✓ Taken';
+    showToast('✅', 'Medication marked as taken!', 'green');
+  }
+}
+
+function initBars() {
+  const vals = [90, 83, 100, 75, 60, 95, 87];
+  vals.forEach((v, i) => {
+    const b = document.getElementById('bar' + i);
+    if (b) { b.style.height = '0'; setTimeout(() => { b.style.height = (v * 0.8) + 'px'; b.style.transition = 'height 0.8s ease'; }, 100 + i * 80); }
+  });
+}
+
+// ── TODO ─────────────────────────────────────────────
+let todos = [
+  { id:1, text:'Morning eye drops', done:true, priority:'high' },
+  { id:2, text:'Walk in the park – 20 min', done:true, priority:'medium' },
+  { id:3, text:'Vitamin B12 after lunch', done:false, priority:'high' },
+  { id:4, text:'Call Dr. Kapoor for follow-up', done:false, priority:'medium' },
+  { id:5, text:'Read audio book – 30 min', done:true, priority:'low' },
+  { id:6, text:'Blood pressure log', done:true, priority:'medium' },
+  { id:7, text:'Physiotherapy exercises', done:true, priority:'medium' },
+  { id:8, text:'Evening amlodipine', done:false, priority:'medium' },
+  { id:9, text:'Drink 8 glasses water', done:true, priority:'low' },
+  { id:10, text:'Stretching before bed', done:true, priority:'low' },
+];
+let nextId = 11;
+
+const pColors = { high:'#ef4444', medium:'#eab308', low:'#22c55e' };
+
+function initTodos() { renderTodos(); }
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  list.innerHTML = '';
+  todos.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'todo-item' + (t.done ? ' done' : '');
+    el.innerHTML = `<div class="priority-dot" style="background:${pColors[t.priority]}"></div><div class="todo-check">${t.done ? '✓' : ''}</div><span class="todo-text">${t.text}</span><span class="todo-del" onclick="event.stopPropagation();deleteTodo(${t.id})">✕</span>`;
+    el.onclick = () => toggleTodo(t.id);
+    list.appendChild(el);
+  });
+  updateStats();
+}
+
+function toggleTodo(id) {
+  const t = todos.find(x => x.id === id);
+  if (t) { t.done = !t.done; renderTodos(); showToast(t.done ? '✅' : '↩️', t.done ? 'Task completed!' : 'Task reopened.', t.done ? 'green' : 'orange'); }
+}
+
+function deleteTodo(id) {
+  todos = todos.filter(x => x.id !== id);
+  renderTodos();
+  showToast('🗑️', 'Task removed.', 'orange');
+}
+
+function addTodo() {
+  const inp = document.getElementById('todoInput');
+  const pri = document.getElementById('todoPriority').value;
+  const text = inp.value.trim();
+  if (!text) return;
+  todos.unshift({ id: nextId++, text, done: false, priority: pri });
+  inp.value = '';
+  renderTodos();
+  showToast('➕', 'Task added!', 'blue');
+}
+
+function updateStats() {
+  const done = todos.filter(t => t.done).length;
+  const total = todos.length;
+  document.getElementById('todoTotal').textContent = total;
+  document.getElementById('todoDone').textContent = done;
+  document.getElementById('todoPending').textContent = total - done;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const el = document.getElementById('progressPct');
+  const circle = document.getElementById('progressCircle');
+  if (el) el.textContent = pct + '%';
+  if (circle) {
+    const r = 55, circ = 2 * Math.PI * r;
+    circle.setAttribute('stroke-dasharray', circ.toFixed(1));
+    circle.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(1));
+  }
+}
+
+// ── SAFE ZONE TOGGLE ─────────────────────────────────
+function toggleZone(el) {
+  el.classList.toggle('on');
+  showToast(el.classList.contains('on') ? '✅' : '⚠️', el.classList.contains('on') ? 'Zone activated!' : 'Zone deactivated.', el.classList.contains('on') ? 'green' : 'orange');
+}
+
+// ── VOICE ASSISTANT ───────────────────────────────────
+let voiceActive = false;
+function toggleVoice() {
+  voiceActive = !voiceActive;
+  const btn = document.getElementById('voiceBtnMain');
+  const stat = document.getElementById('voiceStatus');
+  const topBtn = document.getElementById('voiceBtn');
+  if (voiceActive) {
+    btn.classList.add('listening');
+    if (stat) stat.textContent = '🔴 Listening…';
+    if (topBtn) topBtn.textContent = '🔴';
+    showToast('🎙️', 'Voice assistant activated. Say "Where is Arjun?" or "SOS"', 'blue');
+    setTimeout(() => {
+      voiceActive = false;
+      btn.classList.remove('listening');
+      if (stat) stat.textContent = 'Tap to activate';
+      if (topBtn) topBtn.textContent = '🎙️';
+      showToast('🤖', 'Arjun is currently at home. All vitals normal.', 'green');
+    }, 3500);
+  } else {
+    btn.classList.remove('listening');
+    if (stat) stat.textContent = 'Tap to activate';
+    if (topBtn) topBtn.textContent = '🎙️';
+  }
+}
+
+// ── LIVE CLOCK ────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  document.title = `GuardianCare · ${t}`;
+}
+setInterval(updateClock, 60000);
+updateClock();
+
+// ── INIT ──────────────────────────────────────────────
+function saveProfileChanges() {
+  if (!SESSION) return;
+  const name  = document.getElementById('profileCGName')?.value.trim();
+  const phone = document.getElementById('profileCGPhone')?.value.trim();
+  if (name) { SESSION.name = name; SESSION.firstName = name.split(' ')[0]; }
+  if (phone) SESSION.phone = phone;
+  SESSION.loginTime = Date.now();
+  // Persist to users store
+  try {
+    const users = JSON.parse(localStorage.getItem('gc_users') || '[]');
+    const idx = users.findIndex(u => u.email === SESSION.email);
+    if (idx > -1) { users[idx].firstName = SESSION.firstName; users[idx].lastName = SESSION.lastName || ''; users[idx].phone = SESSION.phone; localStorage.setItem('gc_users', JSON.stringify(users)); }
+  } catch(e){}
+  // Re-save session
+  if (localStorage.getItem('gc_session')) localStorage.setItem('gc_session', JSON.stringify(SESSION));
+  else sessionStorage.setItem('gc_session', JSON.stringify(SESSION));
+  personalizeUI();
+  showToast('💾', 'Profile saved! Changes applied.', 'green');
+}
+
+window.addEventListener('load', () => {
+  personalizeUI();
+  initTodos();
+  const rec = SESSION?.recipientName || 'Arjun Sharma';
+  setTimeout(() => showToast('🛡️', `GuardianCare loaded. ${rec} is safe at home.`, 'green'), 1200);
+  setTimeout(() => showToast('💊', 'Reminder: Vitamin B12 pending at 1:00 PM', 'orange'), 3000);
+  document.querySelectorAll('.report-bar-fill').forEach(b => {
+    const w = b.style.width; b.style.width = '0';
+    setTimeout(() => { b.style.width = w; }, 600);
+  });
+});
+</script>
+</body>
+</html>
